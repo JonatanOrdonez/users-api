@@ -8,12 +8,12 @@ export class UserController {
     this.userService = userService;
   }
 
-  getUsers = (req: Request, res: Response) => {
-    const users = this.userService.getUsers();
+  getUsers = async (req: Request, res: Response) => {
+    const users = await this.userService.getUsers();
     return res.json(users);
   };
 
-  createUser = (req: Request, res: Response) => {
+  createUser = async (req: Request, res: Response) => {
     const { name, email } = req.body;
 
     if (name === undefined) {
@@ -24,7 +24,7 @@ export class UserController {
       throw Boom.badRequest('Email is required');
     }
 
-    const user = this.userService.createUser({
+    const user = await this.userService.createUser({
       name,
       email,
     });
@@ -32,9 +32,9 @@ export class UserController {
     return res.json(user);
   };
 
-  deleteUser = (req: Request, res: Response) => {
+  deleteUser = async (req: Request, res: Response) => {
     const { id } = req.params;
-    this.userService.deleteUser(String(id));
+    await this.userService.deleteUser(String(id));
     return res.send('User deleted');
   };
 }

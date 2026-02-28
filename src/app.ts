@@ -5,6 +5,8 @@ import cors from 'cors';
 import { UserController } from './features/users/user.controller';
 import { errorsMiddleware } from './middlewares/errorsMiddleware';
 import { UserService } from './features/users/user.service';
+import { createDatabasePool } from './config/database';
+import { UserRepository } from './features/users/user.repository';
 
 const app = express();
 app.use(express.json());
@@ -17,7 +19,11 @@ app.get('/', (req, res) => {
 const apiRouter = Router();
 app.use('/api', apiRouter);
 
-const userService = new UserService();
+const dbPool = createDatabasePool();
+
+const userRepository = new UserRepository(dbPool);
+
+const userService = new UserService(userRepository);
 
 const userController = new UserController(userService);
 

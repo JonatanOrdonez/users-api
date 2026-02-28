@@ -1,36 +1,29 @@
+import { UserRepository } from './user.repository';
 import { CreateUserDTO, User } from './user.types';
 import Boom from '@hapi/boom';
 
 export class UserService {
-  private users: User[];
+  private userRepository: UserRepository;
 
-  constructor() {
-    this.users = [];
+  constructor(userRepository: UserRepository) {
+    this.userRepository = userRepository;
   }
 
-  getUsers = (): User[] => {
-    return this.users;
+  getUsers = async (): Promise<User[]> => {
+    return this.userRepository.getUsers();
   };
 
-  createUser = (user: CreateUserDTO): User => {
-    const newUser: User = {
-      id: new Date().getTime().toString(),
-      name: user.name,
-      email: user.email,
-    };
-
-    this.users.push(newUser);
-
-    return newUser;
+  createUser = async (user: CreateUserDTO): Promise<User> => {
+    return this.userRepository.createUser(user);
   };
 
-  deleteUser = (userId: string): void => {
-    const userFound = this.users.find((user) => user.id === userId);
+  deleteUser = async (userId: string): Promise<void> => {
+    const userFound = await this.userRepository.getUserById(userId);
 
     if (!userFound) {
       throw Boom.notFound('User not found');
     }
 
-    this.users = this.users.filter((user) => user.id !== userId);
+    await this.userRepository.deleteUser(userId);
   };
 }
